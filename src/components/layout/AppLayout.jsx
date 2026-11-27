@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Menu, Moon, Sun, LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useTheme } from "@/components/theme-provider";
+import { useLanguage } from "@/components/language-provider";
 import { cn } from "@/lib/utils";
 
 const nav = [
@@ -24,7 +25,7 @@ const user = null; // e.g. { firstName: "Nimal", lastName: "Perera", username: "
 
 function Brand() {
   return (
-    <Link to="/" className="flex items-center gap-2.5 rounded-md focus-visible:ring-2 focus-visible:ring-ring outline-none">
+    <Link to="/" className="flex items-center gap-2.5 rounded-md transition-opacity duration-200 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring outline-none">
       <img src="/logo-mark.png" alt="" className="h-9 w-auto" />
       <span className="font-display text-lg font-bold tracking-tight">SherlockEye</span>
     </Link>
@@ -32,7 +33,7 @@ function Brand() {
 }
 
 function LangToggle() {
-  const [lang, setLang] = useState("en"); // TODO: wire to i18n.changeLanguage + PATCH /users/me
+  const { lang, setLang } = useLanguage();
   return (
     <ToggleGroup
       type="single" value={lang} onValueChange={(v) => v && setLang(v)}
@@ -57,12 +58,12 @@ function ThemeToggle() {
   );
 }
 
-function UserArea() {
+function UserArea({ onNavigate }) {
   if (!user) {
     return (
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm" asChild><Link to="/login">Log in</Link></Button>
-        <Button size="sm" asChild><Link to="/register">Sign up</Link></Button>
+        <Button variant="ghost" size="sm" asChild><Link to="/login" onClick={onNavigate}>Log in</Link></Button>
+        <Button size="sm" asChild><Link to="/register" onClick={onNavigate}>Sign up</Link></Button>
       </div>
     );
   }
@@ -76,7 +77,7 @@ function UserArea() {
       <DropdownMenuContent align="end" className="w-52">
         <DropdownMenuLabel>@{user.username}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild><Link to="/account"><User className="size-4" /> My account</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link to="/account" onClick={onNavigate}><User className="size-4" /> My account</Link></DropdownMenuItem>
         <DropdownMenuItem><LogOut className="size-4" /> Log out</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -85,9 +86,17 @@ function UserArea() {
 
 export default function AppLayout() {
   const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
+      <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
           <Brand />
           <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
@@ -95,8 +104,8 @@ export default function AppLayout() {
               <NavLink
                 key={n.to} to={n.to} end={n.to === "/"}
                 className={({ isActive }) => cn(
-                  "rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
-                  isActive && "text-foreground bg-accent"
+                  "rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-200 hover:bg-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  isActive && "bg-accent text-foreground"
                 )}
               >
                 {n.label}
@@ -109,30 +118,38 @@ export default function AppLayout() {
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="ml-auto md:hidden" aria-label="Open menu"><Menu className="size-5" /></Button>
+              <Button variant="ghost" size="icon" className="ml-auto md:hidden" aria-label="Open navigation menu"><Menu className="size-5" /></Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-72">
-              <SheetTitle className="sr-only">Menu</SheetTitle>
+              <SheetTitle className="sr-only">Navigation menu</SheetTitle>
+              <SheetDescription className="sr-only">Navigate between SherlockEye pages and preferences.</SheetDescription>
               <nav className="mt-10 flex flex-col gap-1 px-4" aria-label="Mobile">
                 {nav.map((n) => (
                   <NavLink key={n.to} to={n.to} end={n.to === "/"} onClick={() => setOpen(false)}
-                    className={({ isActive }) => cn("rounded-md px-3 py-2.5 text-base font-medium", isActive ? "bg-accent" : "text-muted-foreground")}>
+                    className={({ isActive }) => cn(
+                      "rounded-md px-3 py-2.5 text-base font-medium transition-colors duration-200",
+                      isActive ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+                    )}>
                     {n.label}
                   </NavLink>
                 ))}
               </nav>
               <div className="mt-6 flex items-center justify-between px-4"><LangToggle /><ThemeToggle /></div>
-              <div className="mt-6 px-4"><UserArea /></div>
+              <div className="mt-6 px-4"><UserArea onNavigate={() => setOpen(false)} /></div>
             </SheetContent>
           </Sheet>
         </div>
       </header>
 
-      <main className="flex-1"><Outlet /></main>
+      <main id="main-content" className="flex-1 outline-none" tabIndex={-1}>
+        <div key={pathname} className="page-enter">
+          <Outlet />
+        </div>
+      </main>
 
       <footer className="border-t">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>SherlockEye. We keep you safe.</p>
+          <p>SherlockEye. Built to keep Sri Lanka safe online.</p>
           <p>Results are AI-assisted. Always confirm with the official source before paying.</p>
         </div>
       </footer>
