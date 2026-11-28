@@ -6,6 +6,7 @@ import Wall from "@/pages/Wall";
 import Report from "@/pages/Report";
 import { Login, Register } from "@/pages/Auth";
 import Account from "@/pages/Account";
+import { Privacy, Terms } from "@/pages/Legal";
 
 export default function App() {
   return (
@@ -18,6 +19,8 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/account" element={<Account />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
       </Route>
     </Routes>
   );

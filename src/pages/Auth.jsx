@@ -4,6 +4,7 @@ import { Check, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useLanguage } from "@/components/language-provider";
 
 function Shell({ title, subtitle, children, footer }) {
   return (
@@ -28,6 +29,7 @@ function Field({ id, label, error, ...props }) {
 }
 
 function PasswordField({ id, label, value, onChange, autoComplete }) {
+  const { t } = useLanguage();
   const [show, setShow] = useState(false);
   return (
     <div className="space-y-1.5">
@@ -47,7 +49,7 @@ function PasswordField({ id, label, value, onChange, autoComplete }) {
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label={show ? "Hide password" : "Show password"}
+          aria-label={show ? t.auth.hidePassword : t.auth.showPassword}
           onClick={() => setShow((s) => !s)}
           className="absolute right-1 top-1/2 -translate-y-1/2"
         >
@@ -59,79 +61,81 @@ function PasswordField({ id, label, value, onChange, autoComplete }) {
 }
 
 export function Login() {
+  const { t } = useLanguage();
   const [password, setPassword] = useState("");
-  const [notice, setNotice] = useState("");
+  const [submitted, setSubmitted] = useState(false);
 
   return (
     <Shell
-      title="Welcome back"
-      subtitle="Log in to report scams and save your history."
-      footer={<>New here? <Link to="/register" className="font-medium text-primary underline-offset-4 hover:underline">Create an account</Link></>}
+      title={t.auth.loginTitle}
+      subtitle={t.auth.loginSubtitle}
+      footer={<>{t.auth.newHere} <Link to="/register" className="font-medium text-primary underline-offset-4 hover:underline">{t.auth.createAccountLink}</Link></>}
     >
       <form
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
           // TODO: POST /auth/login
-          setNotice("Signed in (preview mode — connect backend POST /auth/login to persist session).");
+          setSubmitted(true);
         }}
       >
-        <Field id="identifier" label="Email or username" autoComplete="username" required />
-        <PasswordField id="password" label="Password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
-        {notice && <p className="panel-enter rounded-lg border border-success/30 bg-success/10 p-3 text-xs text-success" role="status">{notice}</p>}
-        <Button type="submit" className="w-full">Log in</Button>
+        <Field id="identifier" label={t.auth.identifier} autoComplete="username" required />
+        <PasswordField id="password" label={t.auth.password} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+        {submitted && <p className="panel-enter rounded-lg border border-success/30 bg-success/10 p-3 text-xs text-success" role="status">{t.auth.loginNotice}</p>}
+        <Button type="submit" className="w-full">{t.auth.loginBtn}</Button>
       </form>
     </Shell>
   );
 }
 
-const passwordChecks = [
-  { label: "8 or more characters", test: (v) => v.length >= 8 },
-  { label: "An uppercase and a lowercase letter", test: (v) => /[A-Z]/.test(v) && /[a-z]/.test(v) },
-  { label: "A number", test: (v) => /\d/.test(v) },
-  { label: "A special character", test: (v) => /[^A-Za-z0-9]/.test(v) },
+const ruleTests = [
+  (v) => v.length >= 8,
+  (v) => /[A-Z]/.test(v) && /[a-z]/.test(v),
+  (v) => /\d/.test(v),
+  (v) => /[^A-Za-z0-9]/.test(v),
 ];
 
 export function Register() {
+  const { t } = useLanguage();
   const [password, setPassword] = useState("");
-  const [notice, setNotice] = useState("");
+  const [submitted, setSubmitted] = useState(false);
 
   return (
     <Shell
-      title="Create your account"
-      subtitle="Free. Takes a minute."
-      footer={<>Already have an account? <Link to="/login" className="font-medium text-primary underline-offset-4 hover:underline">Log in</Link></>}
+      title={t.auth.registerTitle}
+      subtitle={t.auth.registerSubtitle}
+      footer={<>{t.auth.haveAccount} <Link to="/login" className="font-medium text-primary underline-offset-4 hover:underline">{t.auth.loginLink}</Link></>}
     >
       <form
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
           // TODO: RHF + Zod -> POST /auth/register
-          setNotice("Account ready (preview mode — connect backend POST /auth/register to create account).");
+          setSubmitted(true);
         }}
       >
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="firstName" label="First name" autoComplete="given-name" required />
-          <Field id="lastName" label="Last name" autoComplete="family-name" required />
+          <Field id="firstName" label={t.auth.firstName} autoComplete="given-name" required />
+          <Field id="lastName" label={t.auth.lastName} autoComplete="family-name" required />
         </div>
-        <Field id="username" label="Username" autoComplete="username" placeholder="lowercase, numbers, _" required />
-        <Field id="email" label="Email" type="email" autoComplete="email" required />
+        <Field id="username" label={t.auth.username} autoComplete="username" placeholder={t.auth.usernamePlaceholder} required />
+        <Field id="email" label={t.auth.email} type="email" autoComplete="email" required />
         <div>
-          <PasswordField id="password" label="Password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
+          <PasswordField id="password" label={t.auth.password} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
           <ul className="mt-2 grid gap-1 text-xs sm:grid-cols-2">
-            {passwordChecks.map((r) => {
-              const met = r.test(password);
+            {t.auth.rules.map((label, idx) => {
+              const met = ruleTests[idx](password);
               return (
-                <li key={r.label} className={`flex items-center gap-1.5 transition-colors duration-200 ${met ? "text-success" : "text-muted-foreground"}`}>
+                <li key={label} className={`flex items-center gap-1.5 transition-colors duration-200 ${met ? "text-success" : "text-muted-foreground"}`}>
                   <Check className="size-3.5 shrink-0" aria-hidden="true" />
-                  {r.label}
+                  {label}
                 </li>
               );
             })}
           </ul>
         </div>
-        {notice && <p className="panel-enter rounded-lg border border-success/30 bg-success/10 p-3 text-xs text-success" role="status">{notice}</p>}
-        <Button type="submit" className="w-full">Create account</Button>
+        {submitted && <p className="panel-enter rounded-lg border border-success/30 bg-success/10 p-3 text-xs text-success" role="status">{t.auth.registerNotice}</p>}
+        <Button type="submit" className="w-full">{t.auth.createBtn}</Button>
       </form>
     </Shell>
   );

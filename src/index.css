@@ -1,6 +1,15 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@font-face {
+  font-family: "Maname";
+  src: url("/fonts/maname.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0D80-0DFF, U+200C-200D, U+25CC;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /* Light: warm paper + copper. Dark (default): noir + copper from the logo. */
@@ -55,8 +64,8 @@
 }
 
 @theme inline {
-  --font-sans: "Figtree", "Noto Sans Sinhala", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque", "Noto Sans Sinhala", ui-sans-serif, sans-serif;
+  --font-sans: "Figtree", "Maname", "Noto Sans Sinhala", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Maname", "Noto Sans Sinhala", ui-sans-serif, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -95,16 +104,35 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }
+  html[lang="si"] body {
+    line-height: 1.65;
+  }
   h1, h2, h3 {
     @apply font-display tracking-tight;
   }
-  a[href],
-  button:not(:disabled),
-  [role="button"]:not([aria-disabled="true"]),
-  summary,
-  label[for] {
-    cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
   }
+}
+
+/* Subtle black-background micro dot-grid drift (GPU translate3d only). */
+@keyframes bg-dot-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(28px, 28px, 0); }
+}
+.bg-dot-grid {
+  background-image: radial-gradient(circle, currentColor 1px, transparent 1px);
+  background-size: 28px 28px;
+  animation: bg-dot-drift 20s linear infinite;
+  will-change: transform;
+}
+.bg-dot-mask {
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 35%, transparent 100%);
 }
 
 /* Scan line sweep while a link is checked (constant motion -> linear, GPU transform only). */
@@ -124,9 +152,6 @@
 .recent-marquee {
   animation: recent-marquee-y 22s linear infinite;
   will-change: transform;
-}
-.recent-marquee[data-paused="true"] {
-  animation-play-state: paused;
 }
 @media (hover: hover) and (pointer: fine) {
   .recent-marquee-wrap:hover .recent-marquee {
@@ -187,7 +212,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .scan-line,
-  .recent-marquee {
+  .recent-marquee,
+  .bg-dot-grid {
     animation: none;
     transform: none;
   }

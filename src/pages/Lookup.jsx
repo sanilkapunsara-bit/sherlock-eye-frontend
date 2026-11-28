@@ -10,7 +10,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import PageHeader from "@/components/PageHeader";
 import RiskGauge from "@/components/RiskGauge";
 import { riskStyle } from "@/lib/verdict";
-import { shopReport } from "@/lib/mock";
+import { getShopReport } from "@/lib/mock";
+import { useLanguage } from "@/components/language-provider";
 
 function ReportSkeleton() {
   return (
@@ -23,31 +24,34 @@ function ReportSkeleton() {
 }
 
 function Report({ r }) {
+  const { t } = useLanguage();
   const risk = riskStyle[r.riskLevel];
   return (
-    <div className="mt-10 grid gap-4 lg:grid-cols-3" role="region" aria-live="polite" aria-label={`Investigation report for ${r.query}`}>
+    <div className="mt-10 grid gap-4 lg:grid-cols-3" role="region" aria-live="polite" aria-label={r.query}>
       <Card className="stagger-card lg:col-span-1" style={{ "--stagger": "0ms" }}>
         <CardContent className="flex flex-col items-center gap-4 p-6 text-center">
-          <RiskGauge value={r.trustScore} color={risk.stroke} label="Trust" size={150} />
-          <Badge variant="outline" className={`px-3 py-1 text-sm ${risk.soft}`}>{risk.label}</Badge>
+          <RiskGauge value={r.trustScore} color={risk.stroke} label={t.lookup.trustLabel} size={150} />
+          <Badge variant="outline" className={`px-3 py-1 text-sm ${risk.soft}`}>
+            {t.riskLevels[r.riskLevel] || risk.label}
+          </Badge>
           <p className="text-sm text-muted-foreground">
-            Higher trust is safer. Based on {r.internalReportCount} community reports and public posts.
+            {t.lookup.trustNote(r.internalReportCount)}
           </p>
         </CardContent>
       </Card>
 
       <Card className="stagger-card lg:col-span-2" style={{ "--stagger": "45ms" }}>
-        <CardHeader><CardTitle className="text-lg">What members reported for &ldquo;{r.query}&rdquo;</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-lg">{t.lookup.membersReported(r.query)}</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           <p>{r.internalSummary}</p>
           <Button variant="outline" size="sm" asChild>
-            <Link to="/wall">See reports on the wall</Link>
+            <Link to="/wall">{t.lookup.seeWall}</Link>
           </Button>
         </CardContent>
       </Card>
 
       <Card className="stagger-card lg:col-span-3" style={{ "--stagger": "90ms" }}>
-        <CardHeader><CardTitle className="text-lg">What we found online</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-lg">{t.lookup.foundOnline}</CardTitle></CardHeader>
         <CardContent>
           <Tabs defaultValue="TikTok">
             <TabsList className="h-auto flex-wrap">
@@ -69,7 +73,7 @@ function Report({ r }) {
           <div>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
-                <AlertTriangle className="size-5 text-destructive" aria-hidden="true" /> Red flags
+                <AlertTriangle className="size-5 text-destructive" aria-hidden="true" /> {t.lookup.redFlags}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -86,7 +90,7 @@ function Report({ r }) {
           <div>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
-                <CheckCircle2 className="size-5 text-success" aria-hidden="true" /> Positive signs
+                <CheckCircle2 className="size-5 text-success" aria-hidden="true" /> {t.lookup.positives}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -106,7 +110,7 @@ function Report({ r }) {
       <Card className="stagger-card lg:col-span-2" style={{ "--stagger": "180ms" }}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
-            <ListChecks className="size-5 text-primary" aria-hidden="true" /> Before you buy
+            <ListChecks className="size-5 text-primary" aria-hidden="true" /> {t.lookup.beforeBuy}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -122,7 +126,7 @@ function Report({ r }) {
       </Card>
 
       <Card className="stagger-card" style={{ "--stagger": "210ms" }}>
-        <CardHeader><CardTitle className="text-lg">Sources</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-lg">{t.lookup.sources}</CardTitle></CardHeader>
         <CardContent className="space-y-2">
           {r.sources.map((s) => (
             <a
@@ -143,6 +147,7 @@ function Report({ r }) {
 }
 
 export default function Lookup() {
+  const { lang, t } = useLanguage();
   const [q, setQ] = useState("");
   const [searchedQuery, setSearchedQuery] = useState("");
   const [error, setError] = useState("");
@@ -166,19 +171,18 @@ export default function Lookup() {
   const search = (e) => {
     e.preventDefault();
     if (!q.trim()) {
-      setError("Enter a shop name, social page, or phone number.");
+      setError(t.lookup.emptyError);
       return;
     }
     setError("");
     runSearch(q.trim());
   };
 
+  const shopReport = getShopReport(lang);
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
-      <PageHeader
-        title="Check a shop or seller"
-        description="Search a shop name, social page or phone number. We read community reports and public posts on TikTok, Facebook, Instagram and Reddit."
-      />
+      <PageHeader title={t.lookup.title} description={t.lookup.description} />
       <form onSubmit={search} className="max-w-2xl" noValidate>
         <div className="flex items-center gap-1.5 rounded-xl border border-border bg-card p-1.5 transition-colors duration-200 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30">
           <Search className="ml-3 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -188,14 +192,14 @@ export default function Lookup() {
               setQ(e.target.value);
               if (error) setError("");
             }}
-            placeholder="e.g. Beauty Life Shop"
-            aria-label="Shop name or phone number"
+            placeholder={t.lookup.placeholder}
+            aria-label={t.lookup.inputAria}
             aria-invalid={!!error}
             aria-describedby={error ? "shop-search-error" : undefined}
             className="h-10 border-0 bg-transparent dark:bg-transparent px-2 text-base shadow-none focus-visible:border-0 focus-visible:ring-0"
           />
           <Button type="submit" className="h-10 rounded-lg px-5" disabled={state === "loading"}>
-            {state === "loading" ? "Investigating…" : "Investigate"}
+            {state === "loading" ? t.lookup.submitting : t.lookup.submit}
           </Button>
         </div>
         {error && (
@@ -207,9 +211,7 @@ export default function Lookup() {
 
       {state === "idle" && (
         <div className="mt-10 rounded-xl border border-dashed p-8 text-center">
-          <p className="text-muted-foreground">
-            Enter a shop name or number above. Even with no reports on SherlockEye, we search the web for warnings.
-          </p>
+          <p className="text-muted-foreground">{t.lookup.idleHint}</p>
           <Button
             type="button"
             variant="outline"
@@ -221,14 +223,14 @@ export default function Lookup() {
               runSearch("Beauty Life Shop");
             }}
           >
-            Try &ldquo;Beauty Life Shop&rdquo;
+            {t.lookup.trySample}
           </Button>
         </div>
       )}
       {state === "loading" && (
         <>
           <p className="mt-6 text-sm text-muted-foreground" role="status" aria-live="polite">
-            Reading community reports and public social posts for &ldquo;{searchedQuery}&rdquo;…
+            {t.lookup.loadingMsg(searchedQuery)}
           </p>
           <ReportSkeleton />
         </>

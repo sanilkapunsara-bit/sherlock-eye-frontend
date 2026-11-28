@@ -1,10 +1,20 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { translations } from "@/lib/i18n";
 
-const LanguageContext = createContext({ lang: "en", setLang: () => {} });
+const LanguageContext = createContext({
+  lang: "en",
+  setLang: () => {},
+  t: translations.en,
+});
 
 export function LanguageProvider({ children }) {
   const [lang, setLang] = useState(() => {
-    try { return localStorage.getItem("lang") || "en"; } catch { return "en"; }
+    try {
+      const saved = localStorage.getItem("lang");
+      return saved === "si" ? "si" : "en";
+    } catch {
+      return "en";
+    }
   });
 
   useEffect(() => {
@@ -13,7 +23,13 @@ export function LanguageProvider({ children }) {
     // TODO: wire to i18n.changeLanguage + PATCH /users/me { language }
   }, [lang]);
 
-  return <LanguageContext.Provider value={{ lang, setLang }}>{children}</LanguageContext.Provider>;
+  const t = translations[lang] || translations.en;
+
+  return (
+    <LanguageContext.Provider value={{ lang, setLang, t }}>
+      {children}
+    </LanguageContext.Provider>
+  );
 }
 
 // eslint-disable-next-line react-refresh/only-export-components

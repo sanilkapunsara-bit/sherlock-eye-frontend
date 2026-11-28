@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink, Search, ShieldCheck, Lock, CalendarClock, ScanSearch, Pause, Play } from "lucide-react";
+import { ExternalLink, Search, ShieldCheck, Lock, CalendarClock, ScanSearch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -7,17 +7,19 @@ import RiskGauge from "@/components/RiskGauge";
 import VerdictBadge from "@/components/VerdictBadge";
 import { verdictStyle } from "@/lib/verdict";
 import { stats, history, mockScanForUrl } from "@/lib/mock";
+import { useLanguage } from "@/components/language-provider";
 
 const fmt = (n) => n.toLocaleString("en-US");
 const exampleLinks = ["combank-lk-verify.xyz", "free-data-gift.top", "www.daraz.lk"];
 
 function ScanForm({ url, setUrl, onScan, scanning, error, setError }) {
+  const { t } = useLanguage();
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         if (!url.trim()) {
-          setError("Paste a website link or domain to check.");
+          setError(t.landing.emptyError);
           return;
         }
         setError("");
@@ -35,14 +37,14 @@ function ScanForm({ url, setUrl, onScan, scanning, error, setError }) {
               setUrl(e.target.value);
               if (error) setError("");
             }}
-            placeholder="Paste a link, e.g. combank-lk-verify.xyz"
-            aria-label="Link to check"
+            placeholder={t.landing.placeholder}
+            aria-label={t.landing.inputAria}
             aria-invalid={!!error}
             aria-describedby={error ? "scan-url-error" : "scan-url-help"}
             className="h-11 border-0 bg-transparent dark:bg-transparent px-2 text-base shadow-none focus-visible:border-0 focus-visible:ring-0"
           />
           <Button type="submit" disabled={scanning} className="h-11 rounded-lg px-5 text-sm font-medium">
-            {scanning ? "Checking…" : "Check link"}
+            {scanning ? t.landing.checkingBtn : t.landing.checkBtn}
           </Button>
         </div>
         {scanning && (
@@ -59,10 +61,10 @@ function ScanForm({ url, setUrl, onScan, scanning, error, setError }) {
       )}
 
       <p id="scan-url-help" className="mt-3 text-center text-xs text-muted-foreground">
-        Try{" "}
+        {t.landing.tryPrefix}{" "}
         {exampleLinks.map((sample, i) => (
           <span key={sample}>
-            {i > 0 && (i === exampleLinks.length - 1 ? " or " : ", ")}
+            {i > 0 && (i === exampleLinks.length - 1 ? ` ${t.landing.orWord} ` : ", ")}
             <button
               type="button"
               onClick={() => {
@@ -95,6 +97,7 @@ function Signal({ icon: Icon, label, value, bad }) {
 }
 
 function VerdictCard({ r }) {
+  const { t } = useLanguage();
   const v = verdictStyle[r.verdict];
   const isScam = r.verdict === "SCAM";
   return (
@@ -102,7 +105,7 @@ function VerdictCard({ r }) {
       <div className="h-0.5" style={{ background: v.stroke }} />
       <CardContent className="grid gap-8 p-6 md:grid-cols-[auto_1fr] md:p-8">
         <div className="flex flex-col items-center gap-3">
-          <RiskGauge value={r.riskScore} color={v.stroke} label="Risk" />
+          <RiskGauge value={r.riskScore} color={v.stroke} label={t.landing.riskLabel} />
           <VerdictBadge verdict={r.verdict} className="px-3 py-1 text-sm" />
         </div>
 
@@ -110,10 +113,10 @@ function VerdictCard({ r }) {
           <p className="break-all text-sm text-muted-foreground">{r.submittedUrl}</p>
           <h2 className={`mt-1 text-2xl font-bold ${v.text}`}>
             {isScam
-              ? `This link pretends to be ${r.impersonatedBrand}`
+              ? t.landing.scamHeadline(r.impersonatedBrand)
               : r.verdict === "SUSPICIOUS"
-                ? "Be careful with this link"
-                : "This link looks safe"}
+                ? t.landing.suspiciousHeadline
+                : t.landing.legitHeadline}
           </h2>
 
           <ul className="mt-4 space-y-2 text-sm">
@@ -126,21 +129,21 @@ function VerdictCard({ r }) {
           </ul>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <Signal icon={CalendarClock} label="Domain age" value={`${r.signals.domainAgeDays} days`} bad={r.signals.domainAgeDays < 90} />
-            <Signal icon={Lock} label="Certificate" value={r.signals.sslValid ? "Valid (not proof of safety)" : "Invalid"} bad={!r.signals.sslValid} />
-            <Signal icon={ShieldCheck} label="Google Safe Browsing" value={r.signals.safeBrowsingFlagged ? "Flagged" : "Clear"} bad={r.signals.safeBrowsingFlagged} />
-            <Signal icon={ScanSearch} label="Lookalike match" value={`${r.signals.typosquattingScore}% similar`} bad={r.signals.typosquattingScore > 70} />
+            <Signal icon={CalendarClock} label={t.landing.domainAge} value={t.landing.daysSuffix(r.signals.domainAgeDays)} bad={r.signals.domainAgeDays < 90} />
+            <Signal icon={Lock} label={t.landing.certificate} value={r.signals.sslValid ? t.landing.certValid : t.landing.certInvalid} bad={!r.signals.sslValid} />
+            <Signal icon={ShieldCheck} label={t.landing.safeBrowsing} value={r.signals.safeBrowsingFlagged ? t.landing.flagged : t.landing.clear} bad={r.signals.safeBrowsingFlagged} />
+            <Signal icon={ScanSearch} label={t.landing.lookalikeMatch} value={t.landing.similarPct(r.signals.typosquattingScore)} bad={r.signals.typosquattingScore > 70} />
           </div>
 
           {isScam && r.officialOriginalUrl && (
             <div className="mt-6 flex flex-col gap-3 rounded-lg border border-border bg-background p-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-xs text-muted-foreground">Official website</p>
+                <p className="text-xs text-muted-foreground">{t.landing.officialSiteLabel}</p>
                 <p className="font-display text-base font-semibold">{r.officialOriginalUrl.replace("https://", "")}</p>
               </div>
               <Button size="sm" asChild>
                 <a href={r.officialOriginalUrl} target="_blank" rel="noopener noreferrer">
-                  Visit official site <ExternalLink className="size-3.5" aria-hidden="true" />
+                  {t.landing.visitOfficial} <ExternalLink className="size-3.5" aria-hidden="true" />
                 </a>
               </Button>
             </div>
@@ -151,9 +154,9 @@ function VerdictCard({ r }) {
   );
 }
 
-const rowGrid = "grid grid-cols-[minmax(0,1fr)_auto_3.5rem_5rem] items-center gap-3 px-4 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_7.5rem_4.5rem_6rem]";
+const rowGrid = "grid grid-cols-[minmax(0,1fr)_auto_3.5rem_6rem] items-center gap-3 px-4 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_8.5rem_4.5rem_7.5rem]";
 
-function RecentRow({ item, onPick, duplicate = false }) {
+function RecentRow({ item, lang, onPick, duplicate = false }) {
   return (
     <button
       type="button"
@@ -164,50 +167,36 @@ function RecentRow({ item, onPick, duplicate = false }) {
       <span className="truncate font-medium text-foreground">{item.url}</span>
       <span><VerdictBadge verdict={item.verdict} /></span>
       <span className="text-right tabular-nums text-foreground">{item.score}</span>
-      <span className="text-right text-xs text-muted-foreground">{item.time}</span>
+      <span className="text-right text-xs text-muted-foreground">{lang === "si" ? item.timeSi : item.time}</span>
     </button>
   );
 }
 
 function RecentChecksFeed({ onPick }) {
-  const [paused, setPaused] = useState(false);
+  const { lang, t } = useLanguage();
 
   return (
     <section className="mx-auto mt-14 max-w-3xl" aria-labelledby="recent">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 id="recent" className="text-sm font-medium text-muted-foreground">Recent checks</h2>
-        <Button
-          type="button"
-          variant="ghost"
-          size="xs"
-          aria-pressed={paused}
-          aria-label={paused ? "Resume recent checks feed" : "Pause recent checks feed"}
-          onClick={() => setPaused((p) => !p)}
-          className="text-xs text-muted-foreground hover:text-foreground"
-        >
-          {paused ? <Play className="size-3" aria-hidden="true" /> : <Pause className="size-3" aria-hidden="true" />}
-          {paused ? "Resume" : "Pause"}
-        </Button>
-      </div>
+      <h2 id="recent" className="mb-3 text-sm font-medium text-muted-foreground">{t.landing.recentTitle}</h2>
 
       <div className="overflow-hidden rounded-xl border border-border bg-card">
         <div className={`${rowGrid} border-b border-border bg-card text-xs font-medium text-muted-foreground`}>
-          <span>Link</span>
-          <span>Verdict</span>
-          <span className="text-right">Risk</span>
-          <span className="text-right">When</span>
+          <span>{t.landing.table.link}</span>
+          <span>{t.landing.table.verdict}</span>
+          <span className="text-right">{t.landing.table.risk}</span>
+          <span className="text-right">{t.landing.table.when}</span>
         </div>
 
         <div className="recent-marquee-wrap relative h-[15.25rem] overflow-hidden motion-reduce:h-auto motion-reduce:overflow-visible">
-          <div className="recent-marquee" data-paused={paused}>
+          <div className="recent-marquee">
             <div>
               {history.map((item) => (
-                <RecentRow key={item.url} item={item} onPick={onPick} />
+                <RecentRow key={item.url} item={item} lang={lang} onPick={onPick} />
               ))}
             </div>
             <div aria-hidden="true" className="motion-reduce:hidden">
               {history.map((item) => (
-                <RecentRow key={`dup-${item.url}`} item={item} onPick={onPick} duplicate />
+                <RecentRow key={`dup-${item.url}`} item={item} lang={lang} onPick={onPick} duplicate />
               ))}
             </div>
           </div>
@@ -223,10 +212,11 @@ function RecentChecksFeed({ onPick }) {
 }
 
 export default function Landing() {
+  const { lang, t } = useLanguage();
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [scanning, setScanning] = useState(false);
-  const [result, setResult] = useState(null);
+  const [lastScannedUrl, setLastScannedUrl] = useState(null);
   const timerRef = useRef(null);
 
   useEffect(() => {
@@ -241,28 +231,30 @@ export default function Landing() {
     setUrl(targetUrl);
     setError("");
     setScanning(true);
-    setResult(null);
+    setLastScannedUrl(null);
     timerRef.current = setTimeout(() => {
-      setResult(mockScanForUrl(targetUrl));
+      setLastScannedUrl(targetUrl);
       setScanning(false);
     }, 900);
   };
 
+  const result = lastScannedUrl ? mockScanForUrl(lastScannedUrl, lang) : null;
+
   return (
     <div className="mx-auto max-w-4xl px-4 pb-20">
       <section className="pt-16 pb-12 text-center sm:pt-24 sm:pb-14">
-        <h1 className="mx-auto max-w-xl text-3xl font-bold tracking-tight sm:text-5xl">
-          Check a link before you open it.
+        <h1 className="mx-auto max-w-2xl text-3xl font-bold tracking-tight sm:text-5xl">
+          {t.landing.headline}
         </h1>
         <p className="mx-auto mt-3 max-w-md text-base text-muted-foreground">
-          Spots fake Sri Lankan bank, telco and online shop links in seconds.
+          {t.landing.subhead}
         </p>
 
         <ScanForm url={url} setUrl={setUrl} onScan={handleScan} scanning={scanning} error={error} setError={setError} />
 
         {scanning && (
           <p className="mt-6 text-sm text-muted-foreground" role="status" aria-live="polite">
-            Checking domain age, certificate and known Sri Lankan brands…
+            {t.landing.scanningStatus}
           </p>
         )}
       </section>
@@ -271,9 +263,9 @@ export default function Landing() {
 
       <dl className="mx-auto mt-6 grid max-w-2xl grid-cols-3 gap-4 border-y border-border py-6 text-center">
         {[
-          ["Links checked", stats.totalScans],
-          ["Scams caught", stats.totalScamsDetected],
-          ["Verified reports", stats.totalVerifiedReports],
+          [t.landing.stats.scans, stats.totalScans],
+          [t.landing.stats.scams, stats.totalScamsDetected],
+          [t.landing.stats.reports, stats.totalVerifiedReports],
         ].map(([label, n]) => (
           <div key={label}>
             <dd className="font-display text-xl font-semibold tabular-nums sm:text-2xl">{fmt(n)}</dd>

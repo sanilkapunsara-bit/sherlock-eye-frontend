@@ -20,24 +20,24 @@ function Row({ id, label, ...p }) {
 
 export default function Account() {
   const { theme, setTheme } = useTheme();
-  const { lang, setLang } = useLanguage();
+  const { lang, setLang, t } = useLanguage();
   const [profileSaved, setProfileSaved] = useState(false);
   const [passwordSaved, setPasswordSaved] = useState(false);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
-      <PageHeader title="Your account" description="Manage your details, preferences and history." />
+      <PageHeader title={t.account.title} description={t.account.description} />
       <Tabs defaultValue="profile">
         <TabsList className="h-auto flex-wrap">
-          <TabsTrigger value="profile">Profile</TabsTrigger>
-          <TabsTrigger value="security">Password</TabsTrigger>
-          <TabsTrigger value="prefs">Preferences</TabsTrigger>
-          <TabsTrigger value="activity">History</TabsTrigger>
+          <TabsTrigger value="profile">{t.account.tabs.profile}</TabsTrigger>
+          <TabsTrigger value="security">{t.account.tabs.security}</TabsTrigger>
+          <TabsTrigger value="prefs">{t.account.tabs.prefs}</TabsTrigger>
+          <TabsTrigger value="activity">{t.account.tabs.activity}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="profile">
           <Card>
-            <CardHeader><CardTitle>Profile</CardTitle></CardHeader>
+            <CardHeader><CardTitle>{t.account.profileTitle}</CardTitle></CardHeader>
             <CardContent>
               <form
                 className="space-y-4"
@@ -48,14 +48,14 @@ export default function Account() {
                 }}
               >
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Row id="fn" label="First name" defaultValue="Nimal" onChange={() => setProfileSaved(false)} />
-                  <Row id="ln" label="Last name" defaultValue="Perera" onChange={() => setProfileSaved(false)} />
+                  <Row id="fn" label={t.account.firstName} defaultValue="Nimal" onChange={() => setProfileSaved(false)} />
+                  <Row id="ln" label={t.account.lastName} defaultValue="Perera" onChange={() => setProfileSaved(false)} />
                 </div>
-                <Row id="un" label="Username" defaultValue="nimal_p" onChange={() => setProfileSaved(false)} />
-                <Row id="em" label="Email" type="email" defaultValue="nimal@example.com" disabled />
+                <Row id="un" label={t.account.username} defaultValue="nimal_p" onChange={() => setProfileSaved(false)} />
+                <Row id="em" label={t.account.email} type="email" defaultValue="nimal@example.com" disabled />
                 <div className="flex flex-wrap items-center gap-3">
-                  <Button type="submit">Save changes</Button>
-                  {profileSaved && <span className="text-sm text-success" role="status">Profile changes saved.</span>}
+                  <Button type="submit">{t.account.saveChanges}</Button>
+                  {profileSaved && <span className="text-sm text-success" role="status">{t.account.profileSaved}</span>}
                 </div>
               </form>
             </CardContent>
@@ -64,7 +64,7 @@ export default function Account() {
 
         <TabsContent value="security">
           <Card>
-            <CardHeader><CardTitle>Change password</CardTitle></CardHeader>
+            <CardHeader><CardTitle>{t.account.passwordTitle}</CardTitle></CardHeader>
             <CardContent>
               <form
                 className="space-y-4"
@@ -74,12 +74,12 @@ export default function Account() {
                   setPasswordSaved(true);
                 }}
               >
-                <Row id="cur" label="Current password" type="password" autoComplete="current-password" required onChange={() => setPasswordSaved(false)} />
-                <Row id="new" label="New password" type="password" autoComplete="new-password" required onChange={() => setPasswordSaved(false)} />
-                <Row id="cnf" label="Confirm new password" type="password" autoComplete="new-password" required onChange={() => setPasswordSaved(false)} />
+                <Row id="cur" label={t.account.currentPassword} type="password" autoComplete="current-password" required onChange={() => setPasswordSaved(false)} />
+                <Row id="new" label={t.account.newPassword} type="password" autoComplete="new-password" required onChange={() => setPasswordSaved(false)} />
+                <Row id="cnf" label={t.account.confirmPassword} type="password" autoComplete="new-password" required onChange={() => setPasswordSaved(false)} />
                 <div className="flex flex-wrap items-center gap-3">
-                  <Button type="submit">Update password</Button>
-                  {passwordSaved && <span className="text-sm text-success" role="status">Password updated.</span>}
+                  <Button type="submit">{t.account.updatePassword}</Button>
+                  {passwordSaved && <span className="text-sm text-success" role="status">{t.account.passwordUpdated}</span>}
                 </div>
               </form>
             </CardContent>
@@ -89,24 +89,24 @@ export default function Account() {
         <TabsContent value="prefs">
           <Card>
             <CardHeader>
-              <CardTitle>Preferences</CardTitle>
-              <CardDescription>Saved to your account and used on every device.</CardDescription>
+              <CardTitle>{t.account.prefsTitle}</CardTitle>
+              <CardDescription>{t.account.prefsDesc}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <Label>Language</Label>
-                  <p className="text-sm text-muted-foreground">Also sets the language of AI explanations.</p>
+                  <Label>{t.account.langTitle}</Label>
+                  <p className="text-sm text-muted-foreground">{t.account.langDesc}</p>
                 </div>
-                <ToggleGroup type="single" value={lang} onValueChange={(v) => v && setLang(v)} variant="outline" aria-label="Preferred language">
+                <ToggleGroup type="single" value={lang} onValueChange={(v) => v && setLang(v)} variant="outline" aria-label={t.nav.languageLabel}>
                   <ToggleGroupItem value="en">English</ToggleGroupItem>
                   <ToggleGroupItem value="si">සිංහල</ToggleGroupItem>
                 </ToggleGroup>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <Label htmlFor="dark">Dark theme</Label>
-                  <p className="text-sm text-muted-foreground">On by default.</p>
+                  <Label htmlFor="dark">{t.account.darkTitle}</Label>
+                  <p className="text-sm text-muted-foreground">{t.account.darkDesc}</p>
                 </div>
                 <Switch id="dark" checked={theme === "dark"} onCheckedChange={(c) => setTheme(c ? "dark" : "light")} />
               </div>
@@ -116,14 +116,14 @@ export default function Account() {
 
         <TabsContent value="activity">
           <Card>
-            <CardHeader><CardTitle>Recent link checks</CardTitle></CardHeader>
+            <CardHeader><CardTitle>{t.account.recentChecks}</CardTitle></CardHeader>
             <CardContent className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Link</TableHead>
-                    <TableHead>Verdict</TableHead>
-                    <TableHead className="text-right">When</TableHead>
+                    <TableHead>{t.landing.table.link}</TableHead>
+                    <TableHead>{t.landing.table.verdict}</TableHead>
+                    <TableHead className="text-right">{t.landing.table.when}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -131,7 +131,7 @@ export default function Account() {
                     <TableRow key={h.url}>
                       <TableCell className="font-medium">{h.url}</TableCell>
                       <TableCell><VerdictBadge verdict={h.verdict} /></TableCell>
-                      <TableCell className="text-right text-muted-foreground">{h.time}</TableCell>
+                      <TableCell className="text-right text-muted-foreground">{lang === "si" ? h.timeSi : h.time}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -139,10 +139,10 @@ export default function Account() {
             </CardContent>
           </Card>
           <Card className="mt-4">
-            <CardHeader><CardTitle>Your reports</CardTitle></CardHeader>
+            <CardHeader><CardTitle>{t.account.yourReports}</CardTitle></CardHeader>
             <CardContent className="flex items-center justify-between gap-3">
-              <p className="text-sm">Paid for a skincare set, shop blocked me</p>
-              <Badge variant="outline" className="border-success/30 bg-success/10 text-success">Verified</Badge>
+              <p className="text-sm">{t.account.sampleReportTitle}</p>
+              <Badge variant="outline" className="border-success/30 bg-success/10 text-success">{t.account.verified}</Badge>
             </CardContent>
           </Card>
         </TabsContent>
