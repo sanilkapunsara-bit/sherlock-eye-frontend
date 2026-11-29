@@ -12,6 +12,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useTheme } from "@/components/theme-provider";
 import { useLanguage } from "@/components/language-provider";
 import CircleCursor from "@/components/CircleCursor";
+import BackgroundCanvas from "@/components/BackgroundCanvas";
 import { cn } from "@/lib/utils";
 
 // TODO: replace with your auth context (GET /users/me)
@@ -120,15 +121,13 @@ export default function AppLayout() {
     { to: "/lookup", label: t.nav.lookup },
     { to: "/wall", label: t.nav.wall },
     { to: "/report", label: t.nav.report },
+    { to: "/admin", label: t.nav.admin },
   ];
 
   return (
     <div className="relative flex min-h-screen flex-col">
       <CircleCursor />
-
-      <div aria-hidden="true" className="bg-dot-mask pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <div className="bg-dot-grid absolute -inset-12 text-foreground/[0.08] dark:text-foreground/[0.09]" />
-      </div>
+      <BackgroundCanvas />
 
       <a
         href="#main-content"
@@ -182,13 +181,13 @@ export default function AppLayout() {
         </div>
       </header>
 
-      <main id="main-content" className="flex-1 outline-none" tabIndex={-1}>
+      <main id="main-content" className="relative z-10 flex-1 outline-none" tabIndex={-1}>
         <div key={pathname} className="page-enter">
           <Outlet />
         </div>
       </main>
 
-      <footer className="border-t border-border bg-background/90">
+      <footer className="relative z-10 border-t border-border bg-background/90">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-3 px-4 py-4 text-xs text-muted-foreground md:grid-cols-3">
           <div className="flex justify-center md:justify-start">
             <button

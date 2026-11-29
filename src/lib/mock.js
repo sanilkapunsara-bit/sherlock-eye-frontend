@@ -259,3 +259,148 @@ export function getWallReports(lang = "en") {
     },
   ];
 }
+
+export const adminTrendByRange = {
+  "7d": [
+    { label: "Mon", labelSi: "සඳු", scans: 1820, scams: 312 },
+    { label: "Tue", labelSi: "අඟ", scans: 2140, scams: 368 },
+    { label: "Wed", labelSi: "බදා", scans: 1950, scams: 295 },
+    { label: "Thu", labelSi: "බ්‍රහ", scans: 2480, scams: 441 },
+    { label: "Fri", labelSi: "සිකු", scans: 2790, scams: 512 },
+    { label: "Sat", labelSi: "සෙන", scans: 2310, scams: 389 },
+    { label: "Sun", labelSi: "ඉරි", scans: 2040, scams: 344 },
+  ],
+  "30d": [
+    { label: "W1", labelSi: "ස.1", scans: 12400, scams: 2105 },
+    { label: "W2", labelSi: "ස.2", scans: 14120, scams: 2490 },
+    { label: "W3", labelSi: "ස.3", scans: 13850, scams: 2310 },
+    { label: "W4", labelSi: "ස.4", scans: 15530, scams: 2661 },
+  ],
+  "90d": [
+    { label: "Sep", labelSi: "සැප්", scans: 38200, scams: 6410 },
+    { label: "Oct", labelSi: "ඔක්", scans: 44150, scams: 7520 },
+    { label: "Nov", labelSi: "නොවැ", scans: 55900, scams: 9566 },
+  ],
+};
+
+export function getAdminQueue(lang = "en") {
+  const si = lang === "si";
+  return [
+    {
+      id: "R-1042",
+      type: "link",
+      title: si ? "ව්‍යාජ BOC මුරපද යළි සැකසීමේ පිටුව" : "Fake BOC password reset page",
+      target: "boc-online-lk-reset.xyz",
+      reporter: "@kasun_d",
+      submittedAt: si ? "මිනි. 12කට පෙර" : "12m ago",
+      confidence: 96,
+      status: "pending",
+      redacted: true,
+      evidence: si
+        ? ["ව්‍යාජ බැංකු පිවිසුම් තිරපිටපතක් අමුණා ඇත.", "ඩොමේනය දින 2කට පෙර ලියාපදිංචි කර ඇත."]
+        : ["Screenshot of cloned bank login portal attached.", "Domain registered 2 days ago via privacy proxy."],
+    },
+    {
+      id: "R-1041",
+      type: "online_shop",
+      title: si ? "TikTok ඔරලෝසු වෙළඳසැලක් ඇණවුම එවා නැත" : "TikTok watch seller ghosted after transfer",
+      target: "Luxe Wrist LK · 076 441 8820",
+      reporter: "@sanduni_m",
+      submittedAt: si ? "මිනි. 34කට පෙර" : "34m ago",
+      confidence: 87,
+      status: "pending",
+      redacted: true,
+      evidence: si
+        ? ["රු. 11,200ක බැංකු රිසිට්පත (ගිණුම් අංකය සඟවා ඇත).", "WhatsApp පණිවිඩ වලින් පසු අවහිර කර ඇත."]
+        : ["Bank transfer slip for Rs. 11,200 (account digits masked).", "WhatsApp chat export showing block after payment."],
+    },
+    {
+      id: "R-1040",
+      type: "sms",
+      title: si ? "ව්‍යාජ Mobitel දිනුම් ඇදීමේ SMS" : "Fake Mobitel cashback SMS lure",
+      target: "MOBI-PRIZE · mobitel-win.top",
+      reporter: "@nuwan_94",
+      submittedAt: si ? "පැය 1කට පෙර" : "1h ago",
+      confidence: 92,
+      status: "pending",
+      redacted: true,
+      evidence: si
+        ? ["රු. 25,000ක ත්‍යාගයක් පෙන්වන SMS තිරපිටපත.", "mobitel-win.top වෙබ් අඩවිය කාඩ් තොරතුරු ඉල්ලයි."]
+        : ["SMS screenshot claiming Rs. 25,000 cash prize.", "Linked URL mobitel-win.top collects card details."],
+    },
+    {
+      id: "R-1039",
+      type: "call",
+      title: si ? "ව්‍යාජ HNB ආරක්ෂක අංශ ඇමතුම" : "Caller impersonated HNB fraud desk",
+      target: "071 882 3104",
+      reporter: "@dilshan_p",
+      submittedAt: si ? "පැය 3කට පෙර" : "3h ago",
+      confidence: 64,
+      status: "pending",
+      redacted: true,
+      evidence: si
+        ? ["පරිශීලක විස්තරය පමණි; තිරපිටපත් අමුණා නැත."]
+        : ["Text report only; no call log or screenshot attached."],
+    },
+    {
+      id: "R-1038",
+      type: "online_shop",
+      title: si ? "Beauty Life Shop පූර්ව ගෙවීම් වංචාව" : "Beauty Life Shop advance payment scam",
+      target: "Beauty Life Shop · 077 123 4567",
+      reporter: "@thilini_r",
+      submittedAt: si ? "පැය 5කට පෙර" : "5h ago",
+      confidence: 93,
+      status: "approved",
+      redacted: true,
+      evidence: si
+        ? ["බැංකු රිසිට්පත සහ WhatsApp චැට් පිටපත් තහවුරු කරන ලදී."]
+        : ["Verified bank slip and WhatsApp chat screenshots."],
+    },
+    {
+      id: "R-1037",
+      type: "link",
+      title: si ? "ව්‍යාජ සබැඳි පැමිණිල්ල (සාක්ෂි නැත)" : "Unverified dispute against daraz.lk",
+      target: "www.daraz.lk",
+      reporter: "@anon_user",
+      submittedAt: si ? "දින 1කට පෙර" : "1d ago",
+      confidence: 18,
+      status: "rejected",
+      redacted: true,
+      evidence: si
+        ? ["නිල ඩොමේනය සමඟ ගැලපෙන අතර වංචා සාක්ෂි නොමැත."]
+        : ["Matches official domain with zero phishing or fraud evidence."],
+    },
+  ];
+}
+
+export const initialBrands = [
+  { id: "combank", name: "Commercial Bank", domain: "combank.lk", category: "Banking", caught30d: 412, active: true },
+  { id: "dialog", name: "Dialog Axiata", domain: "dialog.lk", category: "Telco", caught30d: 328, active: true },
+  { id: "sampath", name: "Sampath Bank", domain: "sampath.lk", category: "Banking", caught30d: 265, active: true },
+  { id: "slpost", name: "Sri Lanka Post", domain: "slpost.gov.lk", category: "Logistics", caught30d: 194, active: true },
+  { id: "daraz", name: "Daraz Sri Lanka", domain: "daraz.lk", category: "E-commerce", caught30d: 147, active: true },
+];
+
+export function getInitialAuditLog(lang = "en") {
+  const si = lang === "si";
+  return [
+    {
+      id: "A-1",
+      actor: "admin@sherlockeye.lk",
+      action: si ? "R-1038 (Beauty Life Shop) අනුමත කර වංචා පුවරුවට එක් කළා" : "Approved R-1038 (Beauty Life Shop) to Scam Wall",
+      time: si ? "පැය 4කට පෙර" : "4h ago",
+    },
+    {
+      id: "A-2",
+      actor: "ai-moderator",
+      action: si ? "R-1037 ප්‍රතික්ෂේප කළා (නිල daraz.lk ඩොමේනය)" : "Auto-rejected R-1037 (matches official daraz.lk domain)",
+      time: si ? "දින 1කට පෙර" : "1d ago",
+    },
+    {
+      id: "A-3",
+      actor: "admin@sherlockeye.lk",
+      action: si ? "slpost.gov.lk සඳහා නව ව්‍යාජ ඩොමේන් නීතියක් එක් කළා" : "Added lookalike rule for slpost.gov.lk",
+      time: si ? "දින 2කට පෙර" : "2d ago",
+    },
+  ];
+}

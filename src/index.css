@@ -119,22 +119,6 @@
   }
 }
 
-/* Subtle black-background micro dot-grid drift (GPU translate3d only). */
-@keyframes bg-dot-drift {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(28px, 28px, 0); }
-}
-.bg-dot-grid {
-  background-image: radial-gradient(circle, currentColor 1px, transparent 1px);
-  background-size: 28px 28px;
-  animation: bg-dot-drift 20s linear infinite;
-  will-change: transform;
-}
-.bg-dot-mask {
-  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 35%, transparent 100%);
-  mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 35%, transparent 100%);
-}
-
 /* Scan line sweep while a link is checked (constant motion -> linear, GPU transform only). */
 @keyframes scan-sweep {
   0% { transform: translate3d(-100%, 0, 0); }
@@ -212,8 +196,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .scan-line,
-  .recent-marquee,
-  .bg-dot-grid {
+  .recent-marquee {
     animation: none;
     transform: none;
   }
